@@ -4175,7 +4175,6 @@ static bool runtime_profiler(riscv_t *rv UNUSED, block_t *block, uint32_t freq)
 /* Return whether an interrupt trap was taken. */
 static bool rv_check_interrupt(riscv_t *rv)
 {
-    vm_attr_t *attr = PRIV(rv);
     bool trapped = false;
     /* Resume the interrupted code for one dispatch first, so a handler
      * re-armed to fire at once cannot starve it.
@@ -4209,7 +4208,7 @@ static bool rv_check_interrupt(riscv_t *rv)
      * Timer is no longer incremented per-instruction; instead computed here.
      */
     uint64_t current_timer = rv->csr_cycle + rv->timer_offset;
-    if (current_timer > attr->timer)
+    if (current_timer > rv->mtimecmp.val)
         rv->csr_sip |= RV_INT_STI;
     else
         rv->csr_sip &= ~RV_INT_STI;
@@ -4406,7 +4405,7 @@ void rv_step(void *arg)
          */
         uint64_t chain_target = cycles_target;
 #if RV32_HAS(SYSTEM_MMIO)
-        const uint64_t timer_due = attr->timer - rv->timer_offset + 1;
+        const uint64_t timer_due = rv->mtimecmp.val - rv->timer_offset + 1;
         if (timer_due > rv->csr_cycle && timer_due < chain_target)
             chain_target = timer_due;
 #endif

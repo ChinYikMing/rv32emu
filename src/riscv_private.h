@@ -411,6 +411,10 @@ void block_map_clear(riscv_t *rv);
 void rv_retire_user_code(riscv_t *rv);
 #endif
 
+typedef struct aclint_mtimecmp {
+	uint64_t val;
+} aclint_mtimecmp_t;
+
 struct riscv_internal {
     bool halt; /**< indicate whether the core is halted */
 
@@ -545,6 +549,10 @@ struct riscv_internal {
 #if RV32_HAS_PACKED_TAIL || RV32_HAS(SYSTEM) || RV32_HAS(JIT)
     /* Exclusive rv_step() cycle limit for interpreter and compiled chains. */
     uint64_t branch_chain_cycle_target;
+#endif
+
+#if RV32_HAS(SYSTEM)
+    aclint_mtimecmp_t mtimecmp; /* for aclint */
 #endif
 
     /* csr registers */

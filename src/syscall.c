@@ -439,14 +439,13 @@ static void syscall_open(riscv_t *rv)
 /* SBI related system calls */
 static void syscall_sbi_timer(riscv_t *rv)
 {
-    vm_attr_t *attr = PRIV(rv);
     const riscv_word_t fid = rv_get_reg(rv, rv_reg_a6);
     const riscv_word_t a0 = rv_get_reg(rv, rv_reg_a0);
     const riscv_word_t a1 = rv_get_reg(rv, rv_reg_a1);
 
     switch (fid) {
     case SBI_TIMER_SET_TIMER:
-        attr->timer = (((uint64_t) a1) << 32) | (uint64_t) (a0);
+        rv->mtimecmp.val = (((uint64_t) a1) << 32) | (uint64_t) (a0);
         rv_set_reg(rv, rv_reg_a0, SBI_SUCCESS);
         rv_set_reg(rv, rv_reg_a1, 0);
         break;

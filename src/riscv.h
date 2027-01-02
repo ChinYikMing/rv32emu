@@ -17,6 +17,7 @@
 
 #if RV32_HAS(SYSTEM)
 #include "devices/plic.h"
+#include "devices/aclint.h"
 #if RV32_HAS(GOLDFISH_RTC)
 #include "devices/rtc.h"
 #endif /* RV32_HAS(GOLDFISH_RTC) */
@@ -636,6 +637,12 @@ typedef struct {
     /* plic object */
     plic_t *plic;
 
+    /* core count */
+    uint32_t nr_cpus;
+
+    /* aclint object */
+    aclint_t *aclint;
+
 #if RV32_HAS(GOLDFISH_RTC)
     /* rtc object */
     rtc_t *rtc;
@@ -753,9 +760,6 @@ typedef struct {
     /* flag to determine if running SDL program in guestOS */
     bool running_sdl;
 #endif /* SDL */
-
-    /* SBI timer */
-    uint64_t timer;
 
 #if RV32_HAS(SYSTEM) && !RV32_HAS(ELF_LOADER)
     /* DTB address in memory */

@@ -1887,7 +1887,7 @@ void rv_warm_reboot(riscv_t *rv, riscv_word_t pc)
     rv_reset_hart(rv, pc);
 
     /* Setup timer */
-    attr->timer = 0xFFFFFFFFFFFFFFF;
+    rv->mtimecmp.val = 0xFFFFFFFFFFFFFFF;
 
     /* setup RISC-V hart */
     rv_set_reg(rv, rv_reg_a0, 0);
@@ -2077,7 +2077,7 @@ bool rv_cold_reboot(riscv_t *rv, riscv_word_t pc)
     rv_set_reg(rv, rv_reg_a1, attr->dtb_addr);
 
     /* setup timer */
-    attr->timer = 0xFFFFFFFFFFFFFFF;
+    rv->mtimecmp.val = 0xFFFFFFFFFFFFFFF;
 
     /* setup PLIC */
     if (attr->plic)             /* check for reboot */
@@ -2106,6 +2106,12 @@ bool rv_cold_reboot(riscv_t *rv, riscv_word_t pc)
     }
     assert(attr->rtc);
 #endif /* RV32_HAS(GOLDFISH_RTC) */
+
+    /* setup aclint mtimer */
+    if (!attr->aclint) { /* check for reboot */
+        attr->aclint = aclint_new();
+    }
+    assert(attr->aclint);
 
     /* setup virtio-blk */
     if (!attr->vblk) { /* check for reboot */
